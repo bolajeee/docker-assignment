@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .              # folder that holds the Dockerfile
+    image: love-calculator:v1
+    ports:
+      - "5000:5000"           # laptop:container
+    env_file: .env
+    environment:
+      DB_HOST: db         # name of the database service below
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    env_file: .env
+    volumes:
+      - db-data:/var/lib/postgresql/data    # name of the volume
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U love -d love"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  db-data:                      # same volume name; call it db-data
