@@ -1,7 +1,7 @@
 services:
   app:
     build: .              # folder that holds the Dockerfile
-    image: love-calculator:v1
+    image: bolajeee1/love-calculator:v1
     ports:
       - "5000:5000"           # laptop:container
     env_file: .env
