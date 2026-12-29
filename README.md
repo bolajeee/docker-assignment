@@ -1,78 +1,28 @@
-# Love Calculator
+Docker Assignment Submission
 
-A small Flask web app. Enter two names and it returns a score from 0 to 100. The same pair always gets the same score. Results are saved in a Postgres database, and the last 10 are shown on the page. It is a demo for learning Docker, so the score is just for fun.
+Full Name: Ibrahim Omobolaji Ibrahim
 
-Docker Hub: https://hub.docker.com/r/bolajeee1/love-calculator
+GitHub Repository Link: https://github.com/bolajeee/docker-assignment
 
-## How to build and run
+Docker Hub Repository Link: https://hub.docker.com/r/bolajeee1/love-calculator
 
-You need Docker with Docker Compose.
+Application Description:
+A Love Calculator web app built with Python and Flask. A user enters two names and gets a score from 0 to 100. The same pair of names always gets the same score. Results are saved in a Postgres database, and the last 10 are shown on the page.
 
-1. Clone the repository and open the folder:
-   ```bash
-   git clone https://github.com/bolajeee/docker-assignment.git
-   cd docker-assignment
-   ```
-2. Create your settings file, then set your own password in it:
-   ```bash
-   cp .env.example .env
-   ```
-3. Build and start both containers:
-   ```bash
-   docker compose up -d --build
-   ```
-4. Open http://localhost:5000
-5. Stop the app:
-   ```bash
-   docker compose down
-   ```
+Docker Compose Status: Working. The app and database containers build and start with "docker compose up -d --build", the app waits for the database health check, and saved results remain after the containers are removed and recreated.
 
-## Services
+Screenshots: Included in the repository.
 
-Docker Compose defines two services in `compose.yaml`:
+Brief Explanation:
 
-- **app**: the Flask application, built from the `Dockerfile`. Port 5000 is published so the browser can reach it.
-- **db**: Postgres 17. It has no published port, because only the app needs to reach it.
+1. How did you use Docker volumes?
+I created a named volume called db-data and mounted it at /var/lib/postgresql/data, where Postgres stores its files. The data lives outside the container, so "docker compose down" followed by "docker compose up -d" keeps the saved results. Only "docker compose down -v" deletes them.
 
-The app waits for the database health check to pass before it starts.
+2. How did you configure Docker networking?
+I used the default network that Docker Compose creates for the project. Both services join it and reach each other by service name, so the app connects to the database using the hostname "db". Only the app publishes a port (5000). The database has no published port, so it is not exposed to the host.
 
-## How the Docker volume works
+3. What services did you define in Docker Compose?
+Two services. "app" is the Flask application, built from my Dockerfile. "db" is Postgres 17 (alpine), with a health check and the db-data volume.
 
-The `db-data` volume is mounted at `/var/lib/postgresql/data`, where Postgres keeps its files. Compose adds the project folder name to the front of the volume name.
-
-A container is disposable, but the volume lives outside it:
-
-- `docker compose down` removes the containers and network. The volume and saved results remain.
-- `docker compose up -d` starts new containers that use the same data.
-- `docker compose down -v` also deletes the volume, so the results are lost.
-
-## How the containers communicate
-
-Compose creates a private network and connects both services to it. On that network, each service name works as a hostname, so the app connects to the database at `db` (set by `DB_HOST`). It cannot use `localhost`, because inside the app container that means the app container itself.
-
-## What I learned
-
-- An image is a template, a container is a running copy of it, and a volume keeps data after containers are removed.
-- Copying `requirements.txt` and installing before copying the code lets Docker reuse the cached layer when only the code changes.
-- Small mistakes in image names, tags or service names break a build or a connection, so read errors carefully.
-
-## Screenshots
-
-### Build and image
-![Application build](screenshots/app-build.png)
-
-![Docker images](screenshots/docker-images.png)
-
-![Docker Hub repository](screenshots/dockerhub-repository.png)
-
-### Compose, volume and network
-![Running services](screenshots/docker-compose.png)
-
-![Docker volume](screenshots/docker-volumes.png)
-
-![Docker network](screenshots/docker-network.png)
-
-### The app
-![App running](screenshots/app-browser.png)
-
-![Data kept after restart](screenshots/data-persisted.png)
+4. What did you learn from this assignment?
+An image is a template, a container is a running copy of it, and a volume keeps data after containers are removed. Copying requirements.txt and installing before copying the code lets Docker reuse the cached layer when only the code changes. Changing the code does not change a running container until the image is rebuilt. Pushing to Docker Hub also needs me to be logged in to the account that owns the image name.
